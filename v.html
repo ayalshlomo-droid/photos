@@ -133,9 +133,9 @@
 (function () {
   'use strict';
   var API = (window.ATTICSAFE_CONFIG || {}).API_URL;
-  // Link looks like  …/v#k3Xa9QmB   (old long links …/customer.html?t=… are sent here too)
+  // Link looks like  …/v#jeff-franco-k3X9   (older links with only letters and numbers still work)
   var token = (location.hash || '').replace(/^#/, '') || new URLSearchParams(location.search).get('t') || '';
-  token = token.replace(/[^A-Za-z0-9]/g, '');
+  token = token.replace(/[^A-Za-z0-9-]/g, '');
   var $ = function (id) { return document.getElementById(id); };
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var STAGES = [
