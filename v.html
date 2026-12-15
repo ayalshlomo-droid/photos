@@ -82,6 +82,15 @@
     .vchips { display: flex; gap: 8px; justify-content: center; padding: 10px 12px calc(14px + env(safe-area-inset-bottom, 0px)); }
     .vchips button { font-family: Montserrat, sans-serif; font-weight: 600; font-size: 14px; border: 1.5px solid rgba(255,255,255,.35); background: transparent; color: #fff; border-radius: 99px; padding: 8px 16px; cursor: pointer; }
     .vchips button.on { background: #fff; color: var(--navy); border-color: #fff; }
+    .ph .play, .vplay { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); border-radius: 50%; background: rgba(0,0,0,.55); color: #fff; display: flex; align-items: center; justify-content: center; border: 0; }
+    .ph .play { width: 46px; height: 46px; font-size: 20px; padding-left: 4px; pointer-events: none; }
+    .ph.vid { background: #1d2a33; }
+    .vbox { position: relative; width: 78%; height: 94%; display: flex; align-items: center; justify-content: center; background: #000; border-radius: 6px; overflow: hidden; }
+    .vbox img { max-width: 100%; max-height: 100%; object-fit: contain; }
+    .vplay { width: 76px; height: 76px; font-size: 32px; padding-left: 6px; cursor: pointer; background: var(--green); box-shadow: 0 4px 18px rgba(0,0,0,.4); }
+    .vbox iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #000; }
+    .vbox .shield { position: absolute; top: 0; right: 0; width: 72px; height: 64px; z-index: 2; }
+    .viewer.onvideo .nav { display: block; }
     .hint { position: absolute; left: 50%; bottom: calc(76px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); background: rgba(0,0,0,.65); color: #fff;
       font-family: Montserrat, sans-serif; font-weight: 600; font-size: 14px; padding: 8px 16px; border-radius: 99px; pointer-events: none; transition: opacity .6s; white-space: nowrap; }
   </style>
@@ -96,7 +105,7 @@
   </header>
 
   <div class="hero">
-    <p class="kicker">YOUR PROJECT PHOTOS</p>
+    <p class="kicker" id="kicker">YOUR PROJECT PHOTOS</p>
     <h1 id="title">Loading…</h1>
     <p class="addr" id="addr"></p>
     <button class="btn btn-green btn-big" id="view-all" hidden>▶ View photos</button>
@@ -178,13 +187,18 @@
         tabs += '<a href="#" data-go="' + order.length + '">' + s[1] + ' (' + ps.length + ')</a>';
         html += '<section id="' + id + '"><h2>' + s[1] + ' <span class="n">' + ps.length + '</span></h2>' + (s[2] ? '<p class="sub">' + s[2] + '</p>' : '') +
           '<div class="grid">' + ps.map(function (p) {
-            order.push({ id: p.id, stage: s[0], label: s[1] });
-            return '<button class="ph" data-i="' + (order.length - 1) + '" aria-label="Open ' + s[1] + ' photo"><img data-id="' + esc(p.id) + '" alt="' + s[1] + ' photo"></button>';
+            order.push({ id: p.id, stage: s[0], label: s[1], video: !!p.isVideo });
+            return '<button class="ph' + (p.isVideo ? ' vid' : '') + '" data-i="' + (order.length - 1) + '" aria-label="Open ' + s[1] + (p.isVideo ? ' video' : ' photo') + '"><img data-id="' + esc(p.id) + '" alt="' + s[1] + (p.isVideo ? ' video' : ' photo') + '">' + (p.isVideo ? '<span class="play">▶</span>' : '') + '</button>';
           }).join('') + '</div></section>';
       });
       $('sections').innerHTML = html;
       $('tabs').innerHTML = tabs; $('tabs').hidden = false;
-      $('view-all').textContent = '▶ View all ' + order.length + ' photo' + (order.length > 1 ? 's' : '');
+      var nv = order.filter(function (o) { return o.video; }).length, np = order.length - nv;
+      var words = [];
+      if (np) words.push(np + ' photo' + (np > 1 ? 's' : ''));
+      if (nv) words.push(nv + ' video' + (nv > 1 ? 's' : ''));
+      $('view-all').textContent = '▶ View all ' + words.join(' & ');
+      if (nv) $('kicker').textContent = 'YOUR PROJECT PHOTOS & VIDEOS';
       $('view-all').hidden = false;
       buildViewer();
       loadThumbs(order.map(function (o) { return o.id; }));
@@ -227,6 +241,8 @@
   /* ---------- swipe viewer ---------- */
   function buildViewer() {
     $('track').innerHTML = order.map(function (o, i) {
+      if (o.video) return '<div class="slide"><div class="vbox" data-v="' + i + '"><img data-slide="' + i + '" data-id="' + esc(o.id) + '" alt="' + o.label + ' video">' +
+        '<button class="vplay" data-play="' + i + '" aria-label="Play video">▶</button></div></div>';
       return '<div class="slide"><img data-slide="' + i + '" data-id="' + esc(o.id) + '" alt="' + o.label + ' photo ' + (i + 1) + '"></div>';
     }).join('');
     var stagesUsed = STAGES.filter(function (s) { return order.some(function (o) { return o.stage === s[0]; }); });
@@ -246,10 +262,31 @@
     var o = order[i];
     $('v-stage').textContent = o.label; $('v-stage').className = 'vstage ' + o.stage;
     $('v-count').textContent = (i + 1) + ' of ' + order.length;
+    $('viewer').classList.toggle('onvideo', !!o.video);
+    stopVideos(i);
     $('v-prev').disabled = i === 0; $('v-next').disabled = i === order.length - 1;
     document.querySelectorAll('#v-chips button').forEach(function (b) { b.classList.toggle('on', b.dataset.s === o.stage); });
     loadFull(i); loadFull(i + 1); loadFull(i - 1); loadFull(i + 2);
   }
+  // Videos play in Google Drive's player, only after the customer taps ▶.
+  function playVideo(i) {
+    var box = $('track').querySelector('.vbox[data-v="' + i + '"]'); if (!box || box.querySelector('iframe')) return;
+    var f = document.createElement('iframe');
+    f.src = 'https://drive.google.com/file/d/' + encodeURIComponent(order[i].id) + '/preview';
+    f.allow = 'autoplay; fullscreen'; f.setAttribute('allowfullscreen', '');
+    f.title = order[i].label + ' video';
+    box.appendChild(f);
+    var sh = document.createElement('div'); sh.className = 'shield'; box.appendChild(sh);
+    var b = box.querySelector('.vplay'); if (b) b.hidden = true;
+  }
+  function stopVideos(except) {
+    document.querySelectorAll('#track .vbox').forEach(function (box) {
+      if (Number(box.dataset.v) === except) return;
+      box.querySelectorAll('iframe, .shield').forEach(function (x) { x.remove(); });
+      var b = box.querySelector('.vplay'); if (b) b.hidden = false;
+    });
+  }
+  $('track').addEventListener('click', function (e) { var b = e.target.closest('[data-play]'); if (b) playVideo(Number(b.dataset.play)); });
   var viewerOpen = false;
   function openViewer(i) {
     if (!order.length) return;
@@ -264,6 +301,7 @@
   function closeViewer(fromHistory) {
     if (!viewerOpen) return;
     viewerOpen = false;
+    stopVideos(-1);
     $('viewer').hidden = true;
     document.documentElement.style.overflow = '';
     if (!fromHistory && history.state && history.state.viewer) history.back();
