@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="robots" content="noindex, nofollow">
   <meta name="theme-color" content="#ffffff">
-  <title>Thank you · Attic Safe</title>
-  <meta property="og:title" content="Your project photos · Attic Safe">
-  <meta property="og:description" content="Photos of your Attic Safe project, and a quick way to leave a Google review.">
+  <title>Leave a review · Attic Safe</title>
+  <meta property="og:title" content="Leave a Google review · Attic Safe">
+  <meta property="og:description" content="A quick Google review for Attic Safe, with photos of your project ready to add.">
   <link rel="icon" href="icons/icon-192.png">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
   <link rel="preload" href="fonts/montserrat-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -25,15 +25,24 @@
     .top img { height: 42px; width: auto; display: block; }
     .call-top { font-family: Montserrat, sans-serif; font-weight: 600; font-size: 14px; color: var(--navy); text-decoration: none; border: 2px solid var(--navy); border-radius: 7px; padding: 8px 12px; }
 
-    .hero { background: var(--navy); color: #fff; padding: 26px 20px 28px; text-align: center; }
+    .hero { background: var(--navy); color: #fff; padding: 22px 20px 24px; text-align: center; }
+    .hero .stars { color: #fbbc04; font-size: 30px; letter-spacing: 4px; line-height: 1; margin: 0 0 8px; }
+    .how { display: flex; justify-content: center; align-items: center; gap: 8px; flex-wrap: wrap; margin: 14px auto 0; font-family: Montserrat, sans-serif; font-weight: 600; font-size: 14px; color: #fff; }
+    .how span { background: rgba(255,255,255,.12); border-radius: 99px; padding: 6px 12px; }
+    .how .arrow { background: none; padding: 0; color: var(--green); }
+    .label { font-family: Montserrat, sans-serif; color: var(--navy); font-size: 18px; font-weight: 700; margin: 18px 0 0; }
+    .label + .sub { margin: 2px 0 0; font-size: 15px; }
+    .more { margin: 8px 0 0; font-size: 14.5px; }
+    .more a { color: var(--navy); font-weight: 600; }
     .kicker { color: var(--green); font-family: Montserrat, sans-serif; font-weight: 600; font-size: 14px; letter-spacing: .6px; margin: 0; }
-    .hero h1 { font-family: Montserrat, sans-serif; font-weight: 700; font-size: clamp(26px, 7vw, 40px); line-height: 1.15; margin: 6px 0 6px; }
+    .hero h1 { font-family: Montserrat, sans-serif; font-weight: 700; font-size: clamp(24px, 6.4vw, 36px); line-height: 1.2; margin: 4px auto 6px; max-width: 560px; }
     .hero p { color: #cfe0ea; margin: 0 auto; font-size: 16px; max-width: 520px; }
 
     main { max-width: 640px; margin: 0 auto; padding: 4px 16px 30px; }
-    .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 18px; }
+    .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 10px; }
     .grid.one { grid-template-columns: 1fr; }
-    .grid.three .ph:first-child { grid-column: 1 / -1; aspect-ratio: 16 / 10; }
+    .grid.three { grid-template-columns: repeat(3, 1fr); }
+    .grid.one .ph { aspect-ratio: 4 / 3; }
     .ph { aspect-ratio: 1; border-radius: 10px; overflow: hidden; background: var(--soft); position: relative; }
     .ph img { width: 100%; height: 100%; object-fit: cover; display: block; opacity: 0; transition: opacity .3s; }
     .ph img.ok { opacity: 1; }
@@ -72,26 +81,33 @@
   </header>
 
   <div class="hero">
-    <p class="kicker">THANK YOU FOR CHOOSING ATTIC SAFE</p>
-    <h1 id="title">Thank you!</h1>
-    <p id="lead">Here are photos of your project.</p>
+    <p class="stars" aria-hidden="true">★★★★★</p>
+    <p class="kicker">GOOGLE REVIEW</p>
+    <h1 id="title">Would you leave us a quick Google review?</h1>
+    <p id="lead">It takes about a minute, and it means a lot to our small team.</p>
+    <div class="how" id="how"><span>① Save the photos</span><span class="arrow">→</span><span>② Write the review</span></div>
   </div>
 
   <main>
     <div class="msg" id="msg" hidden></div>
     <div id="content" hidden>
-      <div class="grid" id="grid"></div>
+      <div id="photos-part">
+        <p class="label">Photos for your review</p>
+        <p class="sub" id="photos-sub">We picked these photos of your project so you can add them to your review.</p>
+        <div class="grid" id="grid"></div>
+        <p class="more" id="more" hidden>Want different ones? <a id="all-link" target="_blank" rel="noopener">See all your project photos →</a></p>
+      </div>
 
       <section class="step hot" id="step1">
         <h2><span class="num">1</span> Save the photos to your phone</h2>
-        <p>One tap saves them to your photos, so you can add them to your review.</p>
+        <p>One tap puts them in your phone’s photos, ready to add to the review.</p>
         <button class="big green" id="save" disabled>Loading photos…</button>
         <div class="small" id="save-note">Or press and hold any photo to save it.</div>
       </section>
 
       <section class="step" id="step2">
         <h2><span class="num">2</span> Write your Google review</h2>
-        <p>Your honest feedback helps other homeowners and means a lot to our small team.</p>
+        <p>Tell other homeowners how it went. Your honest feedback helps them, and us.</p>
         <a class="big navy" id="review" target="_blank" rel="noopener">⭐ Write my Google review</a>
         <div class="tip">📷 In the review, tap <b>Add photos</b>. The photos you just saved will be at the top.</div>
         <div class="small">Don’t see “Add photos”? <a id="maps" target="_blank" rel="noopener">Open Attic Safe in Google Maps</a>, then tap <b>Reviews</b> → <b>Write a review</b>.</div>
@@ -140,7 +156,7 @@
   // Without photos the review button still works.
   function reviewOnly(note) {
     $('content').hidden = false;
-    $('grid').hidden = true; $('step1').hidden = true;
+    $('photos-part').hidden = true; $('step1').hidden = true; $('how').hidden = true;
     $('step2').classList.add('hot');
     $('step2').querySelector('.num').textContent = '⭐';
     $('step2').querySelector('.tip').hidden = true;
@@ -148,13 +164,15 @@
   }
 
   function load() {
-    if (!token) return reviewOnly('We’d love to hear how it went.');
+    if (!token) return reviewOnly('It takes about a minute, and it means a lot to our small team.');
     call({ action: 'review' }).then(function (r) {
-      if (!r.ok) return reviewOnly('We’d love to hear how it went.');
-      if (r.first) { $('title').textContent = 'Thank you, ' + r.first + '!'; document.title = 'Thank you, ' + r.first + ' · Attic Safe'; }
+      if (!r.ok) return reviewOnly('It takes about a minute, and it means a lot to our small team.');
+      if (r.first) $('title').textContent = r.first + ', would you leave us a quick Google review?';
       photos = r.photos || [];
-      if (!photos.length) return reviewOnly('We’d love to hear how it went.');
-      $('lead').textContent = photos.length === 1 ? 'Here is a photo of your project.' : 'Here are photos of your project.';
+      if (!photos.length) return reviewOnly('It takes about a minute, and it means a lot to our small team.');
+      $('lead').textContent = 'It takes about a minute. We picked ' + (photos.length === 1 ? 'a photo' : photos.length + ' photos') + ' of your project you can add to it.';
+      $('photos-sub').textContent = photos.length === 1 ? 'We picked this photo of your project so you can add it to your review.' : 'We picked these ' + photos.length + ' photos of your project so you can add them to your review.';
+      if (r.all) { $('all-link').href = 'v#' + encodeURIComponent(r.all); $('more').hidden = false; }
       $('content').hidden = false;
       var g = $('grid');
       g.className = 'grid' + (photos.length === 1 ? ' one' : photos.length === 3 ? ' three' : '');
